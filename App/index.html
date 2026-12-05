@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1E4FD8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Scout">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Handball Scout</title>
+<style>
+:root{--blue:#1E4FD8;--deep:#0F2A6B;--lime:#C6F432;--ink:#14202B;--bg:#EEF1F6;--card:#fff;--mut:#667085;--ln:#DDE3EC;--red:#E5391B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+.app{max-width:480px;margin:auto;min-height:100vh;background:var(--bg)}
+header{padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 22px;background:var(--blue);color:#fff;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-40px;width:200px;height:200px;border:5px solid rgba(255,255,255,.18);border-radius:50%}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px;cursor:pointer}
+header p{margin:4px 0 0;opacity:.8;font-size:14px}
+main{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 30px)}
+h2.t{margin:6px 0 14px;font-size:24px;letter-spacing:-.4px}
+h3{margin:0 0 6px;font-size:18px}h4{margin:14px 0 8px}
+p{margin:4px 0;color:var(--mut)}
+label{display:block;margin:12px 0 5px;font-weight:600;font-size:14px}
+input,select,textarea{width:100%;padding:12px;font-size:16px;border:1.5px solid var(--ln);border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+input[type=checkbox]{width:22px;height:22px;padding:0;flex:none;accent-color:var(--blue)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,42,107,.08)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.row span{font-size:26px;color:var(--mut)}
+.tile{display:flex;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;cursor:pointer;box-shadow:0 1px 3px rgba(15,42,107,.08)}
+.tile i{font-style:normal;font-size:28px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none}
+.tile h2{margin:0;font-size:18px}.tile p{margin:2px 0 0;font-size:13px}
+.tile:active,.row:active{transform:scale(.98)}
+button{font-family:inherit;cursor:pointer}
+.btn{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--mut);border:1.5px solid var(--ln)}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;margin:8px 8px 0 0;display:inline-block}
+.btn.danger{background:#FDECEA;color:var(--red)}
+.back{border:0;background:none;color:var(--blue);font-size:16px;font-weight:700;padding:4px 0 10px}
+.vacio{text-align:center;padding:20px 0}
+.chk{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:16px;margin:0;font-weight:500}
+.chk:last-child{border:0}
+.pos{display:flex;flex-wrap:wrap;gap:6px}
+.pos .chk{border:1.5px solid var(--ln);border-radius:20px;padding:8px 12px;font-size:14px;gap:8px}
+.pos input{width:18px;height:18px}
+/* scout */
+.cab{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.cab .back{padding:0 8px 0 0;font-size:28px}
+.cab small{display:block;color:var(--mut)}
+.dorsales{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.dorsal{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:17px;font-weight:800}
+.dorsal.sel{background:var(--blue);color:#fff}
+.kpibar{display:flex;gap:8px;margin-bottom:12px}
+.kpibar div{flex:1;background:#fff;border-radius:14px;padding:10px;text-align:center}
+.kpibar b{display:block;font-size:22px}.kpibar small{color:var(--mut)}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.op{padding:13px 0;border:1.5px solid var(--ln);border-radius:12px;background:#fff;font-size:15px;font-weight:700;color:var(--ink)}
+.op.sel{background:var(--lime);border-color:var(--ink)}
+.porteria{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px;margin:10px auto;max-width:380px;border:7px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;background:repeating-linear-gradient(0deg,transparent 0 11px,rgba(20,32,43,.07) 11px 12px),repeating-linear-gradient(90deg,transparent 0 11px,rgba(20,32,43,.07) 11px 12px),#E3E8F0;outline:2px solid var(--ink);outline-offset:-1px}
+.porteria .op{padding:18px 0;font-size:22px}
+.celda{border-radius:8px;text-align:center;min-height:68px;display:flex;flex-direction:column;justify-content:center;padding:6px 2px;background:#EEF1F6;color:var(--ink)}
+.celda span{font-size:15px}.celda b{font-size:21px;line-height:1.1}.celda small{font-size:11px;display:block}
+.h1{background:#FFE08A}.h2{background:#FF9A4D}.h3{background:var(--red);color:#fff}
+.aviso{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;background:#EEF1F6;color:var(--ink)}
+.amar{background:#FFF6CC}.rojo{background:#FDECEA}.rojo p{color:var(--ink);margin:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kpis div{background:var(--bg);border-radius:12px;padding:10px 4px;text-align:center}
+.kpis b{font-size:24px;display:block}.kpis small{color:var(--mut)}
+.lat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.lat div{background:var(--bg);border-radius:12px;padding:10px 2px}.lat b{font-size:22px;display:block}.lat small{color:var(--mut)}
+details{border-top:1px solid var(--ln);padding:10px 0}summary{cursor:pointer}
+.ult{background:var(--deep);color:#fff;border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:6px}
+.ult .btn.small{margin:0 0 0 4px;padding:7px 11px;background:rgba(255,255,255,.15);color:#fff}
+.solo-print{display:none}.scouting header{display:none}.scouting main{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+.mini{margin-left:auto;font-size:13px;color:var(--mut);text-align:right}
+.zs{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 215px);min-height:520px}
+.estado{display:flex;justify-content:space-between;font-size:14px;gap:8px}.estado span{color:var(--mut)}
+.mitad{flex:1;min-height:0;position:relative}
+.porteria.goalpick{height:100%;max-width:none;margin:0;grid-template-rows:repeat(3,1fr)}
+.goalpick .op{padding:0;font-size:26px}
+.court{border-radius:16px;overflow:hidden;background:#2F63E8}
+.court svg{position:absolute;inset:0;width:100%;height:100%}
+.court .op{position:absolute;transform:translate(-50%,-50%);width:48px;height:36px;padding:0;font-size:13px;border:2px solid #fff;background:rgba(255,255,255,.93)}
+.court .op.sel{background:var(--lime);border-color:var(--ink)}
+.overlay{position:fixed;inset:0;background:rgba(10,20,40,.6);display:flex;align-items:flex-end;justify-content:center;z-index:1000}
+.sheet{width:100%;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.sheet h2{margin:0}.sheet textarea{margin-top:12px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.r{padding:16px 6px;border:0;border-radius:14px;font-size:16px;font-weight:800;color:#fff}
+.r-Gol{background:var(--red)}.r-Parada{background:#12805C}.r-Fuera{background:#667085}.r-Bloqueo{background:#7C5CFF}.r-Poste{background:#B7791F;grid-column:span 2}
+@media print{.solo-print{display:block!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.celda,.card{break-inside:avoid}header,.back,.btn,.dorsales,select,label,#fPa{display:none}.card{box-shadow:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1 onclick="inicio()">🧤 Handball Scout</h1><p id="sub">Scouting de rivales</p></header>
+<main></main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const view=(h,keep)=>{document.body.classList.remove("scouting");$("main").innerHTML=h;if(!keep)window.scrollTo(0,0)};
+const back=(f="inicio()")=>`<button class="back" onclick="${f}">‹ Volver</button>`;
+const ZONAS=["arriba-izquierda","arriba-centro","arriba-derecha","medio-izquierda","medio-centro","medio-derecha","abajo-izquierda","abajo-centro","abajo-derecha"];
+const FL={"arriba-izquierda":"↖️","arriba-centro":"⬆️","arriba-derecha":"↗️","medio-izquierda":"⬅️","medio-centro":"⏺️","medio-derecha":"➡️","abajo-izquierda":"↙️","abajo-centro":"⬇️","abajo-derecha":"↘️"};
+const ORIG=[["Extremo izquierdo","EI",5,11],["Lateral izquierdo","LI",21,46],["Pivote","P",50,40],["Lateral derecho","LD",79,46],["Extremo derecho","ED",95,11],["7 metros","7M",50,54],["Central","C",50,68],["LI >9m","LI>9",19,79],["C >9m","C>9",50,90],["LD >9m","LD>9",81,79]];
+const RES=[["Gol","⚽"],["Parada","🧤"],["Fuera","❌"],["Bloqueo","🧱"],["Poste","🪵"]];
+const POS=["Portero","Extremo izquierdo","Lateral izquierdo","Central","Lateral derecho","Extremo derecho","Pivote"];
+let cur={},AN={};
+const limpiar=()=>{cur={scout:cur.scout,tmp:cur.tmp}};
+
+/* ---------- INICIO ---------- */
+function inicio(){
+  const sc=ld("scouts"),n=sc.reduce((a,s)=>a+(s.lanzamientos||[]).length,0);
+  $("#sub").textContent=sc.length?`${sc.length} partidos · ${n} lanzamientos`:"Scouting de rivales";
+  view(`
+  <div class="tile" onclick="nuevoScout()"><i style="background:#FFE9E4">📝</i><div><h2>Nuevo scout</h2><p>Registra los lanzamientos de un partido</p></div></div>
+  <div class="tile" onclick="equipos()"><i style="background:#E4ECFF">👥</i><div><h2>Mis equipos</h2><p>Equipos rivales y sus jugadores</p></div></div>
+  <div class="tile" onclick="vistaAnalisis(true)"><i style="background:#F1FBC9">🤾</i><div><h2>Preparar partido</h2><p>Tendencias del rival antes de jugar</p></div></div>
+  <div class="tile" onclick="vistaAnalisis(false)"><i style="background:#EDE8FF">📊</i><div><h2>Análisis</h2><p>Historial y patrones de lanzamiento</p></div></div>
+  <div class="card"><h3>💾 Copia de seguridad</h3>${avisoCopia()}
+  <button class="btn small" onclick="exportar()">Exportar</button>
+  <label class="btn small ghost" style="margin:8px 0 0">Importar<input type="file" accept=".json" hidden onchange="importar(this)"></label></div>`);
+}
+function avisoCopia(){const t=+localStorage.getItem("ultimaCopia")||0,d=Math.floor((Date.now()-t)/864e5);
+  return !t?"<p>⚠️ Aún no has hecho ninguna copia.</p>":d>=7?`<p>⚠️ Última copia hace ${d} días.</p>`:`<p>✅ Última copia hace ${d} día${d==1?"":"s"}.</p>`}
+function exportar(){localStorage.setItem("ultimaCopia",Date.now());
+  const d=JSON.stringify({version:1,equipos:ld("equipos"),scouts:ld("scouts")});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([d],{type:"application/json"}));
+  a.download="handball-scout-"+new Date().toISOString().slice(0,10)+".json";a.click();
+}
+function importar(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    if(!Array.isArray(d.equipos)||!Array.isArray(d.scouts))throw 0;
+    if(!confirm("Esto reemplazará los datos actuales. ¿Continuar?"))return;
+    sv("equipos",d.equipos);sv("scouts",d.scouts);inicio();
+  }catch(e){alert("Archivo no válido.")}};
+  r.readAsText(f);
+}
+
+/* ---------- EQUIPOS Y JUGADORES ---------- */
+function equipos(){
+  const e=ld("equipos");
+  view(`${back()}<h2 class="t">👥 Mis equipos</h2>
+  ${e.map(x=>`<div class="card row" onclick="equipo(${x.id})"><div><h3>${esc(x.nombre)}</h3><p>${x.jugadores.length} jugadores</p></div><span>›</span></div>`).join("")||`<p class="vacio">Aún no tienes equipos. Crea el primero.</p>`}
+  <button class="btn" onclick="formEquipo()">＋ Nuevo equipo</button>`);
+}
+function formEquipo(){
+  view(`${back("equipos()")}<h2 class="t">Nuevo equipo</h2><div class="card"><label>Nombre del equipo</label><input id="nEq" placeholder="Ej. BM Vila-real"><button class="btn" onclick="crearEquipo()">Crear equipo</button></div>`);
+}
+function crearEquipo(){
+  const n=$("#nEq").value.trim();if(!n)return alert("Escribe el nombre del equipo.");
+  const e=ld("equipos");
+  if(e.some(x=>x.nombre.toLowerCase()===n.toLowerCase()))return alert("Ese equipo ya existe.");
+  e.push({id:Date.now(),nombre:n,jugadores:[]});sv("equipos",e);equipos();
+}
+function equipo(id){
+  const q=ld("equipos").find(e=>e.id===id);if(!q)return equipos();
+  const js=[...q.jugadores].sort((a,b)=>a.dorsal-b.dorsal);
+  view(`${back("equipos()")}<h2 class="t">${esc(q.nombre)}</h2>
+  ${js.map(j=>`<div class="card row"><div><h3>#${j.dorsal} ${esc(j.nombre)}</h3><p>${j.posiciones.map(esc).join(" · ")}</p></div><button class="btn small danger" style="margin:0" onclick="borrarJugador(${id},${j.id})">✕</button></div>`).join("")||`<p class="vacio">Este equipo aún no tiene jugadores.</p>`}
+  <button class="btn" onclick="formJugador(${id})">＋ Añadir jugador</button>
+  <button class="btn danger" onclick="borrarEquipo(${id})">Eliminar equipo</button>`);
+}
+function borrarJugador(eid,jid){
+  if(!confirm("¿Eliminar este jugador? Sus lanzamientos ya registrados se conservan."))return;
+  const e=ld("equipos"),q=e.find(x=>x.id===eid);q.jugadores=q.jugadores.filter(j=>j.id!==jid);sv("equipos",e);equipo(eid);
+}
+function borrarEquipo(id){
+  if(!confirm("¿Eliminar el equipo? Los scouts ya guardados se conservan."))return;
+  sv("equipos",ld("equipos").filter(e=>e.id!==id));equipos();
+}
+function formJugador(id){
+  view(`${back(`equipo(${id})`)}<h2 class="t">Nuevo jugador</h2><div class="card">
+  <label>Dorsal</label><input type="number" inputmode="numeric" id="dor" placeholder="Ej. 14">
+  <label>Nombre</label><input id="nom" placeholder="Ej. Miguel Sánchez">
+  <label>Posiciones</label><div class="pos">${POS.map(p=>`<label class="chk"><input type="checkbox" class="posc" value="${p}">${p}</label>`).join("")}</div>
+  <button class="btn" onclick="crearJugador(${id})">Añadir jugador</button></div>`);
+}
+function crearJugador(id){
+  const d=$("#dor").value,n=$("#nom").value.trim(),p=[...document.querySelectorAll(".posc:checked")].map(x=>x.value);
+  if(d===""||!n)return alert("Completa el dorsal y el nombre.");
+  if(!p.length)return alert("Selecciona al menos una posición.");
+  const e=ld("equipos"),q=e.find(x=>x.id===id);if(!q)return;
+  if(q.jugadores.some(j=>j.dorsal===Number(d)))return alert("Ya hay un jugador con ese dorsal.");
+  q.jugadores.push({id:Date.now(),dorsal:Number(d),nombre:n,posiciones:p});sv("equipos",e);equipo(id);
+}
+
+/* ---------- NUEVO SCOUT ---------- */
+function nuevoScout(){
+  const e=ld("equipos").filter(x=>x.jugadores.length);
+  if(!e.length)return view(`${back()}<h2 class="t">📝 Nuevo scout</h2><div class="card"><p>Primero crea un equipo rival y añade sus jugadores.</p><button class="btn" onclick="equipos()">Ir a Mis equipos</button></div>`);
+  view(`${back()}<h2 class="t">📝 Nuevo scout</h2><div class="card">
+  <label>Equipo rival</label><select id="eq">${e.map(x=>`<option value="${x.id}">${esc(x.nombre)}</option>`).join("")}</select>
+  <label>Temporada</label><input id="tem" value="2026/27">
+  <label>Fecha del partido</label><input type="date" id="fec" value="${new Date().toISOString().slice(0,10)}">
+  <label>Descripción</label><input id="des" placeholder="Ej. BM X vs BM Y · Jornada 5">
+  <button class="btn" onclick="convocados()">Continuar</button></div>`);
+}
+function convocados(){
+  const id=Number($("#eq").value);
+  cur.tmp={id,temporada:$("#tem").value.trim(),fecha:$("#fec").value,descripcion:$("#des").value.trim()};
+  const q=ld("equipos").find(e=>e.id===id);
+  view(`${back("nuevoScout()")}<h2 class="t">📋 Convocados</h2><p>${esc(q.nombre)} · desmarca a quien no juegue</p>
+  <div class="card">${[...q.jugadores].sort((a,b)=>a.dorsal-b.dorsal).map(j=>`<label class="chk"><input type="checkbox" class="conv" value="${j.id}" checked><b>#${j.dorsal}</b> ${esc(j.nombre)}</label>`).join("")}</div>
+  <button class="btn lime" onclick="iniciarScout()">Empezar scout</button>`);
+}
+function iniciarScout(){
+  const t=cur.tmp,q=ld("equipos").find(e=>e.id===t.id);
+  const ids=[...document.querySelectorAll(".conv:checked")].map(x=>Number(x.value));
+  if(!ids.length)return alert("Selecciona al menos un jugador convocado.");
+  const s={id:Date.now(),equipoId:q.id,equipo:q.nombre,temporada:t.temporada,fecha:t.fecha,descripcion:t.descripcion,convocados:q.jugadores.filter(j=>ids.includes(j.id)),lanzamientos:[]};
+  const sc=ld("scouts");sc.push(s);sv("scouts",sc);
+  cur={scout:s.id};pantallaScout(s.id);
+}
+
+/* ---------- PANTALLA DE SCOUT ---------- */
+function pantallaScout(id){
+  const s=ld("scouts").find(x=>x.id===id);if(!s)return inicio();
+  cur.scout=id;
+  const L=s.lanzamientos,u=L[L.length-1];
+  const g=L.filter(l=>l.resultado==="Gol").length,p=L.filter(l=>l.resultado==="Parada").length;
+  view(`<div class="cab"><button class="back" onclick="limpiar();inicio()">‹</button><div><b>${esc(s.equipo)}</b><small>${esc(s.descripcion)}</small></div><div class="mini"><b>${L.length}</b> tiros<br>⚽${g} · 🧤${p}</div></div>
+  <div class="dorsales">${[...s.convocados].sort((a,b)=>a.dorsal-b.dorsal).map(j=>`<button class="dorsal" data-id="${j.id}" onclick="selDorsal(${j.id})">${j.dorsal}</button>`).join("")}</div>
+  ${u?`<div class="ult"><span>Último: #${u.dorsal} · ${esc(u.origen)} → ${FL[u.destino]} · ${u.resultado}${u.nota?" · 📝":""}</span><span><button class="btn small" onclick="editarUltimo()">✏️</button><button class="btn small" onclick="deshacer()">↩️</button></span></div>`:""}
+  <div id="zona"></div>`);
+  document.body.classList.add("scouting");
+  pintarZona();
+}
+function selDorsal(jid){
+  const s=ld("scouts").find(x=>x.id===cur.scout);
+  cur.jug=s.convocados.find(j=>j.id===jid);cur.origen=cur.destino=null;cur.nota="";cur.edit=null;pintarZona();
+}
+function pintarZona(){
+  document.querySelectorAll(".dorsal").forEach(b=>b.classList.toggle("sel",cur.jug&&Number(b.dataset.id)===cur.jug.id));
+  const j=cur.jug;
+  if(!j){$("#zona").innerHTML=`<p class="vacio">Toca un dorsal para empezar.</p>`;return}
+  const ln='fill="none" stroke="#fff" vector-effect="non-scaling-stroke"';
+  $("#zona").innerHTML=`<div class="zs">
+  <div class="estado"><b>#${j.dorsal} ${esc(j.nombre)}</b><span>${cur.origen?esc(cur.origen):"origen ?"} → ${cur.destino?FL[cur.destino]:"destino ?"}</span></div>
+  ${cur.edit!=null?`<div class="aviso amar" style="margin:0">✏️ Editando un lanzamiento <button class="btn small ghost" style="margin:0 0 0 6px" onclick="limpiar();pantallaScout(cur.scout)">Cancelar</button></div>`:""}
+  <div class="mitad"><div class="porteria goalpick">${ZONAS.map(z=>`<button class="op ${cur.destino===z?"sel":""}" onclick="pick('destino','${z}')">${FL[z]}</button>`).join("")}</div></div>
+  <div class="mitad court"><svg viewBox="0 0 300 200" preserveAspectRatio="none">
+    <path d="M45 10A90 90 0 0 0 135 100L165 100A90 90 0 0 0 255 10Z" fill="#FFB84D" fill-opacity=".4" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path d="M0 10A135 135 0 0 0 135 145L165 145A135 135 0 0 0 300 10" ${ln} stroke-width="1.5" stroke-dasharray="6 5"/>
+    <path d="M140 115H160M0 10H300" ${ln} stroke-width="2"/><rect x="135" y="3" width="30" height="7" fill="#fff"/></svg>
+    ${ORIG.map(([n,a,x,y])=>`<button class="op ${cur.origen===n?"sel":""}" style="left:${x}%;top:${y}%" data-v="${esc(n)}" onclick="pick('origen',this.dataset.v)">${a}</button>`).join("")}</div></div>`;
+}
+function pick(k,v){cur[k]=v;pintarZona();if(cur.origen&&cur.destino)modal()}
+function modal(){
+  const j=cur.jug,m=document.createElement("div");m.id="modal";m.className="overlay";
+  m.innerHTML=`<div class="sheet"><h2>#${j.dorsal} ${esc(j.nombre)}</h2><p>${esc(cur.origen)} → ${cur.destino}</p>
+  <div class="res">${RES.map(([r,i])=>`<button class="r r-${r}" onclick="guardar('${r}')">${i} ${r}</button>`).join("")}</div>
+  <textarea id="nota" rows="2" placeholder="📝 Nota (opcional)">${esc(cur.nota||"")}</textarea>
+  <button class="btn ghost" onclick="cerrarModal()">Cancelar</button></div>`;
+  document.body.appendChild(m);
+}
+function cerrarModal(){const m=$("#modal");if(m)m.remove();cur.destino=null;pintarZona()}
+function guardar(res){
+  const sc=ld("scouts"),s=sc.find(x=>x.id===cur.scout);if(!s)return;
+  const l={id:Date.now(),jugadorId:cur.jug.id,dorsal:cur.jug.dorsal,jugadorNombre:cur.jug.nombre,origen:cur.origen,destino:cur.destino,resultado:res,nota:$("#nota").value.trim(),fecha:new Date().toISOString()};
+  if(cur.edit!=null&&s.lanzamientos[cur.edit]){l.id=s.lanzamientos[cur.edit].id;s.lanzamientos[cur.edit]=l}else s.lanzamientos.push(l);
+  sv("scouts",sc);$("#modal").remove();limpiar();pantallaScout(s.id);
+}
+function deshacer(){
+  const sc=ld("scouts"),s=sc.find(x=>x.id===cur.scout);if(!s||!s.lanzamientos.length)return;
+  s.lanzamientos.pop();sv("scouts",sc);limpiar();pantallaScout(s.id);
+}
+function editarUltimo(){
+  const s=ld("scouts").find(x=>x.id===cur.scout),i=s.lanzamientos.length-1,u=s.lanzamientos[i];if(!u)return;
+  const j=s.convocados.find(x=>x.id===u.jugadorId);if(!j)return alert("No se encuentra el jugador.");
+  cur.jug=j;cur.origen=u.origen;cur.destino=u.destino;cur.nota=u.nota||"";cur.edit=i;
+  pintarZona();modal();
+}
+
+/* ---------- ANÁLISIS ---------- */
+function mapa(ls){
+  const c={},g={},p={};ZONAS.forEach(z=>c[z]=g[z]=p[z]=0);
+  ls.forEach(l=>{if(l.destino in c){c[l.destino]++;if(l.resultado==="Gol")g[l.destino]++;if(l.resultado==="Parada")p[l.destino]++}});
+  const mx=Math.max(1,...Object.values(c));
+  return `<div class="porteria">${ZONAS.map(z=>{
+    const i=c[z]/mx,cl=!c[z]?"":i>=.75?"h3":i>=.4?"h2":"h1",a=g[z]+p[z];
+    return `<div class="celda ${cl}"><span>${FL[z]}</span><b>${c[z]}</b><small>${pct(c[z],ls.length)}%</small>${a?`<small>🧤 ${pct(p[z],a)}%</small>`:""}</div>`}).join("")}</div>
+  <p style="text-align:center;font-size:12px">Número de tiros · % del total · 🧤 % de paradas en esa zona</p>`;
+}
+function lado(ls){
+  const c={izquierda:0,centro:0,derecha:0};
+  ls.forEach(l=>{const k=(l.destino||"").split("-")[1];if(k in c)c[k]++});
+  const t=c.izquierda+c.centro+c.derecha,[f,fv]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0],p=pct(fv,t);
+  const msg=t<5?"Faltan lanzamientos para detectar una tendencia":p>=50?`Tendencia hacia la ${f} (${p}%)`:p>=40?`Ligera preferencia hacia la ${f} (${p}%)`:"Sin preferencia lateral clara";
+  return `<div class="aviso amar">🧠 ${msg}</div><div class="lat">${["izquierda","centro","derecha"].map(k=>`<div><b>${pct(c[k],t)}%</b><small>${k} · ${c[k]}</small></div>`).join("")}</div>`;
+}
+function porOrigen(ls){
+  const g={};ls.forEach(l=>{if(l.origen)(g[l.origen]??=[]).push(l)});
+  const alertas=[];
+  const det=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([o,a])=>{
+    const d={};a.forEach(l=>d[l.destino]=(d[l.destino]||0)+1);
+    const [z,c]=Object.entries(d).sort((x,y)=>y[1]-x[1])[0],p=pct(c,a.length);
+    if(a.length>=3&&p>=50)alertas.push(`<p><b>${esc(o)}:</b> ${FL[z]||""} ${z} · ${p}% (${a.length} tiros)</p>`);
+    const gl=a.filter(l=>l.resultado==="Gol").length;
+    return `<details><summary><b>${esc(o)}</b> · ${a.length} tiros · ${pct(gl,a.length)}% gol</summary>${mapa(a)}</details>`}).join("");
+  return (alertas.length?`<div class="aviso rojo"><b>🚨 Preferencias a vigilar</b>${alertas.join("")}</div>`:"")+(det||`<p class="vacio">Sin datos de origen.</p>`);
+}
+function panel(ls,titulo){
+  const n=ls.length,k=r=>ls.filter(l=>l.resultado===r).length,g=k("Gol"),p=k("Parada");
+  return `<div class="card"><h3>${titulo}</h3>
+  <div class="kpis"><div><b>${n}</b><small>Tiros</small></div><div><b>${pct(g,n)}%</b><small>% gol</small></div><div><b>${g+p?pct(p,g+p)+"%":"–"}</b><small>% parada</small></div></div>
+  <p>⚽ ${g} · 🧤 ${p} · ❌ ${k("Fuera")} · 🧱 ${k("Bloqueo")} · 🪵 ${k("Poste")}</p>
+  <h4>🎯 Lado de portería</h4>${lado(ls)}
+  <h4>🥅 Mapa general</h4>${mapa(ls)}
+  <h4>📍 Según el origen</h4>${porOrigen(ls)}</div>`;
+}
+function vistaAnalisis(prep){
+  const sc=ld("scouts");AN={prep};
+  if(!sc.length)return view(`${back()}<h2 class="t">${prep?"🤾 Preparar partido":"📊 Análisis"}</h2><div class="card"><p>Aún no hay scouts guardados. Registra primero un partido.</p></div>`);
+  const eqs=[...new Set(sc.map(s=>s.equipo))],tem=[...new Set(sc.map(s=>s.temporada).filter(Boolean))].sort();
+  view(`${back()}<h2 class="t">${prep?"🤾 Preparar partido":"📊 Análisis"}</h2><div class="card">
+  <label>Equipo rival</label><select id="fEq" onchange="filtrarAn(true)">${prep?"":`<option value="todos">Todos los equipos</option>`}${eqs.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join("")}</select>
+  <label>Temporada</label><select id="fTe" onchange="filtrarAn(true)"><option value="todas">Todas</option>${tem.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("")}</select>
+  ${prep?`<label>Partidos incluidos</label><div id="fPa"></div>`:""}
+  <label>Jugador</label><select id="fJu" onchange="filtrarAn(false)"><option value="todos">Todos los jugadores</option></select></div>
+  <div id="res"></div>`);
+  filtrarAn(true);
+}
+function filtrarAn(rebuild){
+  const eq=$("#fEq").value,te=$("#fTe").value;
+  const sf=ld("scouts").filter(s=>(eq==="todos"||s.equipo===eq)&&(te==="todas"||s.temporada===te));
+  if(rebuild&&AN.prep)$("#fPa").innerHTML=sf.map(s=>`<label class="chk"><input type="checkbox" class="pa" value="${s.id}" checked onchange="filtrarAn(false)">${esc(s.fecha||"s/f")} — ${esc(s.descripcion||"Partido")}</label>`).join("")||`<p>Sin partidos.</p>`;
+  const ids=AN.prep?[...document.querySelectorAll(".pa:checked")].map(x=>Number(x.value)):sf.map(s=>s.id);
+  const todos=sf.filter(s=>ids.includes(s.id)).flatMap(s=>s.lanzamientos||[]);
+  const fj=$("#fJu");
+  if(rebuild){
+    const m=new Map();todos.forEach(l=>m.set(String(l.jugadorId),l));
+    fj.innerHTML=`<option value="todos">Todos los jugadores</option>`+[...m.entries()].sort((a,b)=>a[1].dorsal-b[1].dorsal).map(([id,l])=>`<option value="${esc(id)}">#${l.dorsal} — ${esc(l.jugadorNombre||"Sin nombre")}</option>`).join("");
+  }
+  const ls=fj.value==="todos"?todos:todos.filter(l=>String(l.jugadorId)===fj.value);
+  let h="";
+  if(!todos.length)h=`<div class="card"><p>No hay lanzamientos registrados con estos filtros.</p></div>`;
+  else{
+    if(AN.prep&&fj.value==="todos"){
+      const c={};todos.forEach(l=>{const k=String(l.jugadorId);c[k]=c[k]||{n:0,l};c[k].n++});
+      h+=`<div class="card"><h3>👕 Jugadores a vigilar</h3>${Object.values(c).sort((a,b)=>b.n-a.n).slice(0,5).map(x=>`<p><b>#${x.l.dorsal} ${esc(x.l.jugadorNombre||"")}</b> · ${x.n} tiros (${pct(x.n,todos.length)}%)</p>`).join("")}</div>`;
+    }
+    if(AN.prep)h=`<div class="solo-print"><h2>Scouting: ${esc(eq)}</h2><p>${esc(te=="todas"?"Todas las temporadas":te)} · ${new Date().toLocaleDateString("es-ES")}</p></div>`+h;
+    h+=panel(ls,fj.value==="todos"?"📊 Todo el equipo":`👤 ${esc(ls[0]?.jugadorNombre||"Jugador")} (#${ls[0]?.dorsal})`);
+    if(AN.prep)h+=`<button class="btn" onclick="imprimir()">🖨️ Imprimir / Guardar PDF</button>`;
+  }
+  if(!AN.prep)h+=`<h4>Partidos</h4>`+sf.slice().reverse().map(s=>`<div class="card"><h3>${esc(s.equipo)}</h3><p>${esc(s.fecha||"s/f")} · ${esc(s.temporada||"")} · ${esc(s.descripcion||"")}</p><p><b>${(s.lanzamientos||[]).length}</b> lanzamientos</p><button class="btn small" onclick="pantallaScout(${s.id})">Abrir y continuar</button><button class="btn small danger" onclick="borrarScout(${s.id})">Eliminar</button></div>`).join("");
+  $("#res").innerHTML=h;
+}
+function imprimir(){document.querySelectorAll("details").forEach(d=>d.open=true);setTimeout(()=>window.print(),150)}
+function borrarScout(id){
+  if(!confirm("¿Eliminar este partido y todos sus lanzamientos?"))return;
+  sv("scouts",ld("scouts").filter(s=>s.id!==id));vistaAnalisis(false);
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+inicio();
+</script>
+</body>
+</html>
